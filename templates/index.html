@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Ramjet Artillery Shell Simulation</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>🚀 Advanced Ramjet Artillery Shell Analysis System</h1>
+            <p class="subtitle">Multi-Scenario Comparison | Environmental Effects | Parametric Optimization</p>
+        </header>
+
+        <!-- Mode Selector -->
+        <div class="mode-selector">
+            <button class="mode-btn active" data-mode="single">Single Scenario</button>
+            <button class="mode-btn" data-mode="multi">Multi-Scenario Compare</button>
+            <button class="mode-btn" data-mode="optimize">Parametric Optimization</button>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Left Panel: Configuration -->
+            <div class="left-panel">
+                
+                <!-- Artillery Database Loader -->
+                <div class="database-section card">
+                    <h3>📚 Artillery Database</h3>
+                    <select id="artillery_select" class="form-select">
+                        <option value="">Select Artillery Shell...</option>
+                    </select>
+                    <button id="loadArtilleryBtn" class="btn btn-secondary">Load Specs</button>
+                </div>
+
+                <!-- Scenario Management (Multi-mode only) -->
+                <div id="scenario-management" class="scenario-section card" style="display:none;">
+                    <h3>🎯 Scenarios</h3>
+                    <div id="scenarioList"></div>
+                    <button id="addScenarioBtn" class="btn btn-success">+ Add Scenario</button>
+                </div>
+
+                <!-- Parameter Input -->
+                <div class="input-section card">
+                    <h3>⚙️ Parameters</h3>
+                    
+                    <div class="tab-container">
+                        <div class="tabs">
+                            <button class="tab active" data-tab="shell">Shell</button>
+                            <button class="tab" data-tab="ramjet">Ramjet</button>
+                            <button class="tab" data-tab="target">Target</button>
+                            <button class="tab" data-tab="environment">Environment</button>
+                        </div>
+
+                        <!-- Shell Tab -->
+                        <div class="tab-content active" id="tab-shell">
+                            <div class="input-group">
+                                <label>Mass (kg)</label>
+                                <input type="number" id="shell_mass" value="50" step="1" min="1">
+                            </div>
+                            <div class="input-group">
+                                <label>Diameter (m)</label>
+                                <input type="number" id="shell_diameter" value="0.155" step="0.001" min="0.01">
+                            </div>
+                            <div class="input-group">
+                                <label>Muzzle Velocity (m/s)</label>
+                                <input type="number" id="muzzle_velocity" value="827" step="10" min="100">
+                            </div>
+                            <div class="input-group">
+                                <label>Launch Angle (°)</label>
+                                <input type="number" id="launch_angle" value="45" step="1" min="0" max="90">
+                            </div>
+                        </div>
+
+                        <!-- Ramjet Tab -->
+                        <div class="tab-content" id="tab-ramjet">
+                            <div class="input-group">
+                                <label>Thrust (N)</label>
+                                <input type="number" id="ramjet_thrust" value="5000" step="100" min="0">
+                            </div>
+                            <div class="input-group">
+                                <label>Burn Time (s)</label>
+                                <input type="number" id="burn_time" value="10" step="0.5" min="0">
+                            </div>
+                            <div class="input-group">
+                                <label>Fuel Mass (kg)</label>
+                                <input type="number" id="fuel_mass" value="15" step="0.5" min="0">
+                            </div>
+                            <div class="input-group">
+                                <label>Specific Impulse (s)</label>
+                                <input type="number" id="specific_impulse" value="1800" step="100" min="100">
+                            </div>
+                        </div>
+
+                        <!-- Target Tab -->
+                        <div class="tab-content" id="tab-target">
+                            <div class="input-group">
+                                <label>Distance (m)</label>
+                                <input type="number" id="target_distance" value="30000" step="100" min="0">
+                            </div>
+                            <div class="input-group">
+                                <label>Elevation (m)</label>
+                                <input type="number" id="target_elevation" value="0" step="10" min="0">
+                            </div>
+                        </div>
+
+                        <!-- Environment Tab -->
+                        <div class="tab-content" id="tab-environment">
+                            <div class="input-group">
+                                <label>Wind Speed (m/s)</label>
+                                <input type="number" id="wind_speed" value="0" step="1" min="0">
+                            </div>
+                            <div class="input-group">
+                                <label>Wind Direction (°)</label>
+                                <input type="number" id="wind_direction" value="90" step="5" min="0" max="360">
+                                <small>0°=Headwind, 90°=Crosswind, 180°=Tailwind</small>
+                            </div>
+                            <div class="input-group">
+                                <label>Temperature (°C)</label>
+                                <input type="number" id="temperature" value="15" step="1" min="-50" max="50">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Optimization Settings (Optimize mode only) -->
+                <div id="optimization-settings" class="optimization-section card" style="display:none;">
+                    <h3>📈 Optimization Settings</h3>
+                    <div class="input-group">
+                        <label>Sweep Parameter</label>
+                        <select id="sweep_parameter">
+                            <option value="ramjet_thrust">Ramjet Thrust</option>
+                            <option value="burn_time">Burn Time</option>
+                            <option value="fuel_mass">Fuel Mass</option>
+                            <option value="launch_angle">Launch Angle</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Min Value</label>
+                        <input type="number" id="sweep_min" value="1000" step="100">
+                    </div>
+                    <div class="input-group">
+                        <label>Max Value</label>
+                        <input type="number" id="sweep_max" value="10000" step="100">
+                    </div>
+                    <div class="input-group">
+                        <label>Steps</label>
+                        <input type="number" id="sweep_steps" value="20" step="1" min="5" max="50">
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button id="calculateBtn" class="btn btn-primary">🔬 Calculate</button>
+                    <button id="optimizeAngleBtn" class="btn btn-secondary">⚙️ Suggest Angle</button>
+                    <button id="exportCsvBtn" class="btn btn-tertiary">📊 Export CSV</button>
+                    <button id="saveConfigBtn" class="btn btn-tertiary">💾 Save Config</button>
+                </div>
+            </div>
+
+            <!-- Right Panel: Results -->
+            <div class="right-panel">
+                
+                <!-- Loading Indicator -->
+                <div id="loading" class="loading" style="display:none;">
+                    <div class="spinner"></div>
+                    <p>Calculating trajectories...</p>
+                </div>
+
+                <!-- Results Display -->
+                <div id="results" class="results-container">
+                    
+                    <!-- Trajectory Visualization -->
+                    <div class="card">
+                        <h3>📊 Trajectory Visualization</h3>
+                        <div class="chart-container">
+                            <canvas id="trajectoryChart"></canvas>
+                        </div>
+                        <div id="legendContainer" class="legend-container"></div>
+                    </div>
+
+                    <!-- Comparison Table (Multi-mode) -->
+                    <div id="comparisonTable" class="card" style="display:none;">
+                        <h3>📋 Scenario Comparison</h3>
+                        <div class="table-responsive">
+                            <table id="comparisonTableData"></table>
+                        </div>
+                    </div>
+
+                    <!-- Optimization Results (Optimize mode) -->
+                    <div id="optimizationResults" class="card" style="display:none;">
+                        <h3>🎯 Optimization Results</h3>
+                        <div id="optResultsContent"></div>
+                        <div class="chart-container">
+                            <canvas id="optimizationChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Impact Results -->
+                    <div id="impactResults" class="card">
+                        <h3>📍 Impact Analysis</h3>
+                        <div id="impactData" class="metrics-grid"></div>
+                    </div>
+
+                    <!-- Performance Metrics -->
+                    <div id="performanceResults" class="card">
+                        <h3>⚡ Performance Metrics</h3>
+                        <div id="performanceData" class="metrics-grid"></div>
+                    </div>
+
+                    <!-- Environmental Effects -->
+                    <div id="environmentalEffects" class="card" style="display:none;">
+                        <h3>🌤️ Environmental Effects</h3>
+                        <div id="environmentData" class="metrics-grid"></div>
+                    </div>
+
+                </div>
+
+                <!-- Error Display -->
+                <div id="error" class="error-message" style="display:none;"></div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>Advanced Ramjet Artillery Shell Analysis System | Aeronautical Engineering Project</p>
+            <p class="small-text">Multi-scenario comparison • Environmental effects • Mach-dependent drag • Parametric optimization</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
+

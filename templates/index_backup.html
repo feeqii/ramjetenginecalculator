@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ramjet Artillery Shell Guidance System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>🚀 Ramjet Artillery Shell Guidance System</h1>
+            <p class="subtitle">Advanced Trajectory Simulation with PKS Guidance</p>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Input Panel -->
+            <div class="panel input-panel">
+                <h2>Input Parameters</h2>
+                
+                <!-- Shell Parameters -->
+                <div class="param-section">
+                    <h3>📦 Shell Parameters</h3>
+                    
+                    <div class="input-group">
+                        <label for="shell_mass">
+                            Shell Mass (kg)
+                            <span class="info-icon" title="Dry mass of the shell without fuel">ℹ️</span>
+                        </label>
+                        <input type="number" id="shell_mass" value="50" step="1" min="1">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="shell_diameter">
+                            Diameter (m)
+                            <span class="info-icon" title="Shell diameter affects drag">ℹ️</span>
+                        </label>
+                        <input type="number" id="shell_diameter" value="0.155" step="0.001" min="0.01">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="muzzle_velocity">
+                            Muzzle Velocity (m/s)
+                            <span class="info-icon" title="Initial velocity when leaving the barrel">ℹ️</span>
+                        </label>
+                        <input type="number" id="muzzle_velocity" value="800" step="10" min="100">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="launch_angle">
+                            Launch Angle (degrees)
+                            <span class="info-icon" title="Angle above horizontal (45° is typical for max range)">ℹ️</span>
+                        </label>
+                        <input type="number" id="launch_angle" value="45" step="1" min="0" max="90">
+                    </div>
+                </div>
+
+                <!-- Ramjet Parameters -->
+                <div class="param-section">
+                    <h3>🔥 Ramjet Parameters</h3>
+                    
+                    <div class="input-group">
+                        <label for="ramjet_thrust">
+                            Thrust (N)
+                            <span class="info-icon" title="Ramjet engine thrust force">ℹ️</span>
+                        </label>
+                        <input type="number" id="ramjet_thrust" value="5000" step="100" min="0">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="burn_time">
+                            Burn Time (s)
+                            <span class="info-icon" title="Duration of ramjet operation">ℹ️</span>
+                        </label>
+                        <input type="number" id="burn_time" value="10" step="0.5" min="0">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="fuel_mass">
+                            Fuel Mass (kg)
+                            <span class="info-icon" title="Mass of ramjet fuel">ℹ️</span>
+                        </label>
+                        <input type="number" id="fuel_mass" value="15" step="0.5" min="0">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="specific_impulse">
+                            Specific Impulse (s)
+                            <span class="info-icon" title="Measure of engine efficiency (typical ramjet: 1000-4000s)">ℹ️</span>
+                        </label>
+                        <input type="number" id="specific_impulse" value="1800" step="100" min="100">
+                    </div>
+                </div>
+
+                <!-- Target Parameters -->
+                <div class="param-section">
+                    <h3>🎯 Target Parameters</h3>
+                    
+                    <div class="input-group">
+                        <label for="target_distance">
+                            Target Distance (m)
+                            <span class="info-icon" title="Horizontal distance to target">ℹ️</span>
+                        </label>
+                        <input type="number" id="target_distance" value="25000" step="100" min="0">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="target_elevation">
+                            Target Elevation (m)
+                            <span class="info-icon" title="Target height above launch point">ℹ️</span>
+                        </label>
+                        <input type="number" id="target_elevation" value="0" step="10" min="0">
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="button-group">
+                    <button id="calculateBtn" class="btn btn-primary">🔬 Calculate Trajectory</button>
+                    <button id="optimizeBtn" class="btn btn-secondary">⚙️ Suggest Angle</button>
+                    <button id="resetBtn" class="btn btn-tertiary">🔄 Reset Defaults</button>
+                </div>
+            </div>
+
+            <!-- Results Panel -->
+            <div class="panel results-panel">
+                <h2>Results & Analysis</h2>
+                
+                <div id="loading" class="loading" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>Calculating trajectory...</p>
+                </div>
+                
+                <div id="results" style="display: none;">
+                    <!-- Impact Results -->
+                    <div class="result-section">
+                        <h3>📍 Impact Point</h3>
+                        <div class="result-grid">
+                            <div class="result-item">
+                                <span class="label">Distance:</span>
+                                <span class="value" id="impact_distance">-</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="label">Miss Distance:</span>
+                                <span class="value" id="miss_distance">-</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="label">Flight Time:</span>
+                                <span class="value" id="flight_time">-</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="label">Target Hit:</span>
+                                <span class="value" id="target_hit">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Performance Metrics -->
+                    <div class="result-section">
+                        <h3>⚡ Performance Metrics</h3>
+                        <div class="result-grid">
+                            <div class="result-item">
+                                <span class="label">Max Altitude:</span>
+                                <span class="value" id="max_altitude">-</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="label">Max Velocity:</span>
+                                <span class="value" id="max_velocity">-</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="label">Thrust/Weight:</span>
+                                <span class="value" id="thrust_weight">-</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="label">Delta-V:</span>
+                                <span class="value" id="delta_v">-</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="label">Fuel Consumed:</span>
+                                <span class="value" id="fuel_consumed">-</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="label">Effective Isp:</span>
+                                <span class="value" id="effective_isp">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Trajectory Visualization -->
+                    <div class="result-section">
+                        <h3>📊 Trajectory Visualization</h3>
+                        <div class="chart-container">
+                            <canvas id="trajectoryChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="error" class="error-message" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>Aeronautical Engineering Project | Ramjet Artillery Shell Simulation</p>
+            <p class="small-text">Using simplified ballistic equations with ramjet thrust integration</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
+
