@@ -1,0 +1,68 @@
+Ramjet Design Priorities – Phase-1 (Must■Do) and Phase■2 (Nice■to■Have)
+PHASE■1 — MUST■DO (Before CAD Freeze & Manufacturing)
+1. Design Point & Stations
+- Set thrust (e.g., 200 N), altitude, Mach.
+- Compute atmosphere: T0, P0, ρ0.
+- Compute a0, V0.
+- Fix station map: 0–6.
+2. Mass Flow & Capture Area
+- Choose capture area A1.
+- m_dot_air = ρ0 * V0 * A1.
+- Compute stagnation properties: Tt0, Pt0.
+3. Inlet & Diffuser (Simplified)
+- Use normal-shock inlet recovery or π_inlet.
+- Compute Pt2 = Pt0 * π_inlet.
+- Choose diffuser Mach M3 (0.2–0.4).
+- Compute Pt3 = Pt2 * π_diff.
+- Compute T3, P3, ρ3, V3.
+- Solve A3 = m_dot / (ρ3 V3).
+- Ensure diffuser angle < 7°.
+4. Combustor Sizing
+- Choose fuel (kerosene), LHV.
+- Choose Tt4.
+- f = cp (Tt4 – Tt3) / LHV.
+- Compute equivalence ratio φ.
+- Pt4 = Pt3 (1 – ∆Pc).
+- Estimate combustor length L_comb = V_avg * τ_residence.
+5. Nozzle Sizing & Thrust Closure
+- Check choking.
+- Solve throat area A5 using choked mass-flow equation.
+- Choose exit Mach M6 ~ ideally expanded.
+- Compute A6/A5 ⇒ A6.
+- Compute exit conditions T6, P6, V6.
+- Net thrust F_N = momentum + pressure thrust.
+- Iterate A1, A5, A6, f until F_N ≈ target.
+6. Basic Fuel System (Bench Test)
+- Compute m_dot_f = f * m_dot_air.
+- Fuel mass/volume for chosen burn time.
+- Simple pressurized system for phase■1.
+- Injector total orifice area sizing.
+7. Basic Structural & Thermal Checks
+- Wall thickness using hoop stress.
+- Basic wall temperature estimation.
+- Decide material or insulation.
+PHASE■2 — NICE■TO■HAVE (Refinement After First Fire)
+1. Inlet Optimization
+- Multi■shock oblique design.
+- Inlet start/unstart analysis.
+- Off■design thrust map.
+2. Combustion & Stability
+- Full Rayleigh flow calculations.
+- Acoustic modes, Rayleigh criterion.
+- Improved combustion efficiency models.
+3. Thermal Management
+- Accurate heat■transfer correlations.
+- Wall gradient & conduction modeling.
+- Film/regenerative cooling if needed.
+4. Structural Refinement
+- FEA for thermal/structural loads.
+- Vibration & modal analysis.
+- High■g survivability for gun■launch version.
+5. Fuel System & PFES Upgrade
+- Bladder/gas■generator detailed design.
+- Line losses using Darcy–Weisbach.
+- Safety, redundancy, clean routing.
+6. Manufacturing Optimization
+- Surface roughness vs pressure losses.
+- Tolerance analysis for throat/exit.
+- Internal steps vs boundary■layer thickness.

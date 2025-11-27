@@ -1,0 +1,67 @@
+Ramjet Calculation Checklist
+0. Station Definitions
+- 0: Freestream
+- 1: Inlet capture
+- 2: Post external compression
+- 3: Diffuser exit
+- 4: Combustor exit
+- 5: Nozzle throat
+- 6: Nozzle exit
+1. Mission Requirements
+- Thrust F_N, altitude h, Mach M0
+- Atmosphere: T0, P0, ρ0
+- a0, V0
+- Efficiencies: η_th, η_p, η_o
+2. Capture & Mass Flow
+- A1 sizing
+- m_dot = ρ0 V0 A1
+- Stagnation properties Tt0, Pt0
+3. External Compression
+- Shock relations
+- Pt2 = Pt0 * π_inlet
+- Static conditions at 2
+4. Internal Diffuser
+- Pt3 = Pt2 * π_diff
+- M3 chosen
+- T3, P3, ρ3, V3
+- A3 sizing
+5. Combustor
+- Fuel LHV
+- Tt4 target
+- f = cp (Tt4 - Tt3) / LHV
+- φ equivalence ratio
+- Pt4 = Pt3 (1 - ∆Pc)
+- Rayleigh flow for M4, T4, P4
+- Combustor length L_comb
+6. Nozzle
+- Choked condition check
+- Throat area A5 from mass flow
+- Exit Mach M6 from A6/A5
+- Exit conditions T6, P6, V6
+7. Thrust Closure
+- Momentum thrust
+- Pressure thrust
+- Net thrust F_N
+- TSFC
+8. Stability
+- Inlet starting margin
+- Off-design Mach sweeps
+9. Structural
+- Wall thickness
+- Thermal stress
+- Buckling
+10. Thermal
+- Adiabatic wall temperature
+- Heat flux
+- Material selection
+11. Fuel System
+- Fuel mass & volume
+- Pressurization
+- Injector sizing
+12. Dynamics
+- Residence time
+- Acoustic modes
+- Rayleigh criterion
+13. Manufacturing
+- Tolerance checks
+- Roughness effects

@@ -23,6 +23,7 @@ import io
 import csv
 from datetime import datetime
 from artillery_database import get_artillery_list, get_default_parameters
+from ramjet_calculator import RamjetCalculator
 
 app = Flask(__name__)
 
@@ -299,6 +300,12 @@ class RamjetArtilleryShell:
 def index():
     """Serve the main interface page."""
     return render_template('index.html')
+
+
+@app.route('/ramjet')
+def ramjet():
+    """Serve the ramjet calculator interface."""
+    return render_template('ramjet_calculator.html')
 
 
 @app.route('/calculate', methods=['POST'])
@@ -673,12 +680,217 @@ def export_csv():
         }), 400
 
 
+@app.route('/ramjet_calculate', methods=['POST'])
+def ramjet_calculate():
+    """
+    Calculate ramjet engine parameters.
+    
+    Receives JSON data with design inputs and returns complete station analysis.
+    """
+    try:
+        data = request.get_json()
+        
+        # Parse design inputs
+        design_inputs = {
+            'altitude': float(data.get('altitude', 10000)),
+            'mach_number': float(data.get('mach_number', 2.5)),
+            'thrust_requirement': float(data.get('thrust_requirement', 5000)),
+            'inlet_efficiency': float(data.get('inlet_efficiency', 0.90)),
+            'diffuser_efficiency': float(data.get('diffuser_efficiency', 0.95)),
+            'combustor_efficiency': float(data.get('combustor_efficiency', 0.98)),
+            'nozzle_efficiency': float(data.get('nozzle_efficiency', 0.96)),
+            'combustor_pressure_loss': float(data.get('combustor_pressure_loss', 0.05)),
+            'target_combustor_temp': float(data.get('target_combustor_temp', 2000)),
+            'diffuser_exit_mach': float(data.get('diffuser_exit_mach', 0.25))
+        }
+        
+        # Create calculator and run analysis
+        calculator = RamjetCalculator(design_inputs)
+        results = calculator.run_complete_analysis()
+        
+        # Add summary text
+        results['summary'] = calculator.get_summary()
+        
+        return jsonify({
+            'success': True,
+            'results': results
+        })
+        
+    except Exception as e:
+        return jsonify({
+            'success': False,
+            'error': str(e)
+        }), 400
+
+
+@app.route('/ramjet_optimize', methods=['POST'])
+def ramjet_optimize():
+    """
+    Optimize ramjet parameters for target performance.
+    
+    Varies a single parameter to find optimal value.
+    """
+    try:
+        data = request.get_json()
+        
+        # Base configuration
+        base_config = data.get('base_config', {})
+        optimize_param = data.get('optimize_parameter', 'target_combustor_temp')
+        param_min = float(data.get('param_min', 1500))
+        param_max = float(data.get('param_max', 2500))
+        param_steps = int(data.get('param_steps', 20))
+        
+        # Generate parameter sweep
+        param_values = np.linspace(param_min, param_max, param_steps)
+        
+        results_sweep = []
+        best_result = None
+        best_isp = 0
+        
+        for value in param_values:
+            try:
+                # Create configuration with varied parameter
+                config = base_config.copy()
+                config[optimize_param] = float(value)
+                
+                # Set defaults for missing parameters
+                design_inputs = {
+                    'altitude': float(config.get('altitude', 10000)),
+                    'mach_number': float(config.get('mach_number', 2.5)),
+                    'thrust_requirement': float(config.get('thrust_requirement', 5000)),
+                    'inlet_efficiency': float(config.get('inlet_efficiency', 0.90)),
+                    'diffuser_efficiency': float(config.get('diffuser_efficiency', 0.95)),
+                    'combustor_efficiency': float(config.get('combustor_efficiency', 0.98)),
+                    'nozzle_efficiency': float(config.get('nozzle_efficiency', 0.96)),
+                    'combustor_pressure_loss': float(config.get('combustor_pressure_loss', 0.05)),
+                    'target_combustor_temp': float(config.get('target_combustor_temp', 2000)),
+                    'diffuser_exit_mach': float(config.get('diffuser_exit_mach', 0.25))
+                }
+                
+                # Run calculation
+                calculator = RamjetCalculator(design_inputs)
+                calc_results = calculator.run_complete_analysis()
+                
+                perf = calc_results['performance']
+                
+                results_sweep.append({
+                    'parameter_value': float(value),
+                    'thrust': perf['thrust_net'],
+                    'isp': perf['specific_impulse'],
+                    'tsfc': perf['TSFC'],
+                    'fuel_air_ratio': perf['fuel_air_ratio'],
+                    'overall_efficiency': perf['overall_efficiency']
+                })
+                
+                # Track best by specific impulse
+                if perf['specific_impulse'] > best_isp:
+                    best_isp = perf['specific_impulse']
+                    best_result = {
+                        'parameter_value': float(value),
+                        'performance': perf,
+                        'config': config
+                    }
+                    
+            except Exception as e:
+                results_sweep.append({
+                    'parameter_value': float(value),
+                    'error': str(e)
+                })
+        
+        return jsonify({
+            'success': True,
+            'optimize_parameter': optimize_param,
+            'results': results_sweep,
+            'best_result': best_result
+        })
+        
+    except Exception as e:
+        return jsonify({
+            'success': False,
+            'error': str(e)
+        }), 400
+
+
+@app.route('/ramjet_off_design', methods=['POST'])
+def ramjet_off_design():
+    """
+    Calculate off-design performance at different Mach numbers.
+    """
+    try:
+        data = request.get_json()
+        
+        # Base configuration (designed at specific Mach)
+        base_config = data.get('base_config', {})
+        mach_min = float(data.get('mach_min', 1.5))
+        mach_max = float(data.get('mach_max', 3.5))
+        mach_steps = int(data.get('mach_steps', 20))
+        
+        # Generate Mach sweep
+        mach_values = np.linspace(mach_min, mach_max, mach_steps)
+        
+        off_design_results = []
+        
+        for mach in mach_values:
+            try:
+                # Create configuration at this Mach number
+                config = base_config.copy()
+                config['mach_number'] = float(mach)
+                
+                # Set defaults
+                design_inputs = {
+                    'altitude': float(config.get('altitude', 10000)),
+                    'mach_number': float(mach),
+                    'thrust_requirement': float(config.get('thrust_requirement', 5000)),
+                    'inlet_efficiency': float(config.get('inlet_efficiency', 0.90)),
+                    'diffuser_efficiency': float(config.get('diffuser_efficiency', 0.95)),
+                    'combustor_efficiency': float(config.get('combustor_efficiency', 0.98)),
+                    'nozzle_efficiency': float(config.get('nozzle_efficiency', 0.96)),
+                    'combustor_pressure_loss': float(config.get('combustor_pressure_loss', 0.05)),
+                    'target_combustor_temp': float(config.get('target_combustor_temp', 2000)),
+                    'diffuser_exit_mach': float(config.get('diffuser_exit_mach', 0.25))
+                }
+                
+                # Run calculation
+                calculator = RamjetCalculator(design_inputs)
+                calc_results = calculator.run_complete_analysis()
+                
+                perf = calc_results['performance']
+                
+                off_design_results.append({
+                    'mach_number': float(mach),
+                    'thrust': perf['thrust_net'],
+                    'isp': perf['specific_impulse'],
+                    'tsfc': perf['TSFC'],
+                    'mass_flow_air': perf['mass_flow_air'],
+                    'overall_efficiency': perf['overall_efficiency']
+                })
+                
+            except Exception as e:
+                off_design_results.append({
+                    'mach_number': float(mach),
+                    'error': str(e)
+                })
+        
+        return jsonify({
+            'success': True,
+            'results': off_design_results
+        })
+        
+    except Exception as e:
+        return jsonify({
+            'success': False,
+            'error': str(e)
+        }), 400
+
+
 if __name__ == '__main__':
     print("\n" + "="*60)
-    print("  Ramjet Artillery Shell Guidance Interface")
+    print("  Ramjet Artillery Shell Analysis System")
     print("="*60)
-    print("\nStarting server...")
-    print("Open your browser and go to: http://localhost:5001")
-    print("\nPress Ctrl+C to stop the server\n")
+    print("\n  Available Interfaces:")
+    print("  - Trajectory Simulator: http://localhost:5001")
+    print("  - Ramjet Engine Calculator: http://localhost:5001/ramjet")
+    print("\n  Starting server...")
+    print("  Press Ctrl+C to stop the server\n")
     app.run(debug=True, host='0.0.0.0', port=5001)
 
